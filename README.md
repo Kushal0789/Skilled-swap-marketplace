@@ -226,12 +226,13 @@ The main objectives are to:
 
 ### Development Tools
 
-  Tool         Purpose
-  ------------ ---------------------------------------------
-  **Apache**   Local web server
-  **XAMPP**    Local PHP and MySQL development environment
-  **Git**      Version control
-  **GitHub**   Source-code hosting
+  Tool             Purpose
+  ------------     ---------------------------------------------
+  **Apache**       Local web server
+  **XAMPP**        Local PHP and MySQL development environment
+  **Git**          Version control
+  **nfinityFree**  Live website hosting
+  **GitHub**       Source-code hosting
 
 ------------------------------------------------------------------------
 
