@@ -24,6 +24,18 @@ API](https://img.shields.io/badge/Fetch%20API-HTTP-4CAF50?style=flat-square)
 Repository](https://github.com/Kushal0789/Skilled-swap-marketplace)**
 
 ------------------------------------------------------------------------
+🌐 Live Demo
+
+Skilled Swap Marketplace is deployed and accessible online.
+
+Details
+
+Live Website:http://skilledswap.site.je
+GitHub Repository:https://github.com/Kushal0789/Skilled-swap-marketplace
+Hosting Provider:InfinityFree
+Backend:PHP 8.x
+Database:MySQL
+Local Development:XAMPP
 
 ## 📑 Table of Contents
 
