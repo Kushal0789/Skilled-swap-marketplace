@@ -28,14 +28,7 @@ Repository](https://github.com/Kushal0789/Skilled-swap-marketplace)**
 
 Skilled Swap Marketplace is deployed and accessible online.
 
-Details
-
-Live Website:http://skilledswap.site.je
-GitHub Repository:https://github.com/Kushal0789/Skilled-swap-marketplace
-Hosting Provider:InfinityFree
-Backend:PHP 8.x
-Database:MySQL
-Local Development:XAMPP
+-Live Website:http://skilledswap.site.je
 
 ## 📑 Table of Contents
 
