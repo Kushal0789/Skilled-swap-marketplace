@@ -1,1 +1,37 @@
 
+name: Deploy Skill Swap to InfinityFree
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy website
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: FTP Deploy
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          port: 21
+          server-dir: htdocs/
+          local-dir: ./
+
+          exclude: |
+            **/.git*
+            **/.github/**
+            **/README.md
+            **/DOCUMENTATION.md
+            config/**
+            database/**
+            assets/uploads/**
