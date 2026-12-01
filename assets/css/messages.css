@@ -1,5 +1,3 @@
-
-
 /* ================================================================
    MESSAGING SYSTEM — SkillSwap Marketplace
    Full chat UI: sidebar, bubbles, composer, states
@@ -8,7 +6,8 @@
 /* ── Page Layout ─────────────────────────────────────────────── */
 .messages-page-wrapper {
     display: flex;
-    height: calc(100vh - 64px); /* full viewport minus navbar */
+    height: calc(100vh - 64px);
+    /* full viewport minus navbar */
     max-width: 1280px;
     margin: 0 auto;
     padding: 1rem 1.5rem;
@@ -270,7 +269,8 @@
 }
 
 .chat-back-btn {
-    display: none; /* shown only on mobile */
+    display: none;
+    /* shown only on mobile */
     background: none;
     border: none;
     color: var(--text-secondary);
@@ -368,8 +368,15 @@
 }
 
 @keyframes msgFadeIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Received: left side */
@@ -534,10 +541,14 @@
     flex-shrink: 0;
 }
 
-.spinner-primary { border-top-color: var(--primary); }
+.spinner-primary {
+    border-top-color: var(--primary);
+}
 
 @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* ── Light theme overrides ───────────────────────────────────── */

@@ -4,7 +4,7 @@
 -- Target Database: skill_swap (MySQL 5.7+ / MariaDB 10.4+)
 -- ========================================================
 
-USE `skill_swap`;
+
 
 -- 1. Safely add `availability_status` column to `users` if it does not exist
 SET @col_exists := (

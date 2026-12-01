@@ -64,9 +64,7 @@ include __DIR__ . '/includes/header.php';
                 <button type="button" class="btn-demo-fill" data-ident="alex@skillswap.com" data-pass="Password@123">
                     <strong>Alex Miller</strong> (Photoshop / UI)
                 </button>
-                <button type="button" class="btn-demo-fill" data-ident="admin@skillswap.com" data-pass="Admin@123">
-                    <strong>Administrator</strong> (Admin Role)
-                </button>
+                
             </div>
         </div>
 

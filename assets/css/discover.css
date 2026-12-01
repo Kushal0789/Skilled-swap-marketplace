@@ -13,42 +13,16 @@
    1. HERO & COMMAND SEARCH PANEL
    ======================================================== */
 .discover-hero {
-    position: relative;
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-xl);
     padding: 2.25rem 2.5rem 2rem;
     margin-bottom: 2rem;
-    box-shadow: var(--shadow-md);
-    overflow: hidden;
-}
-
-.discover-hero::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: var(--gradient-brand);
-}
-
-.discover-hero::after {
-    content: '';
-    position: absolute;
-    top: -120px;
-    right: -80px;
-    width: 360px;
-    height: 360px;
-    background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
-    pointer-events: none;
-    opacity: 0.65;
-    z-index: 0;
+    box-shadow: var(--shadow-sm);
 }
 
 .discover-hero-inner {
-    position: relative;
-    z-index: 1;
+    /* no overlay — keep content flow normal */
 }
 
 .discover-hero-top {
@@ -535,6 +509,7 @@
         opacity: 0;
         transform: translateY(12px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);

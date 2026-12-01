@@ -208,9 +208,17 @@
     flex-shrink: 0;
 }
 
-.status-option-indicator.dot-available { background: #10b981; }
-.status-option-indicator.dot-busy { background: #f59e0b; }
-.status-option-indicator.dot-unavailable { background: #64748b; }
+.status-option-indicator.dot-available {
+    background: #10b981;
+}
+
+.status-option-indicator.dot-busy {
+    background: #f59e0b;
+}
+
+.status-option-indicator.dot-unavailable {
+    background: #64748b;
+}
 
 .status-option-title {
     display: block;
@@ -329,12 +337,12 @@
     transition: transform var(--transition-fast), background-color var(--transition-fast);
 }
 
-.day-switch input:checked + .day-switch-slider {
+.day-switch input:checked+.day-switch-slider {
     background: rgba(16, 185, 129, 0.2);
     border-color: #10b981;
 }
 
-.day-switch input:checked + .day-switch-slider::before {
+.day-switch input:checked+.day-switch-slider::before {
     transform: translateX(16px);
     background: #10b981;
 }
