@@ -125,6 +125,42 @@ function time_ago(?string $datetime): string {
 }
 
 /**
+ * Ensures the avatars upload directory does not contain restrictive .htaccess
+ * directives (such as Options -ExecCGI) that cause 500 errors on shared hosts.
+ *
+ * @param string $dir
+ */
+function ensure_safe_avatar_htaccess(string $dir): void {
+    static $checked = false;
+    if ($checked || !is_dir($dir)) {
+        return;
+    }
+    $checked = true;
+
+    $htaccessPath = rtrim($dir, '/\\') . '/.htaccess';
+    $safeContent = "# Prevent direct execution of PHP and executable scripts in uploads directory\n"
+        . "<FilesMatch \"(?i)\\.(php|phtml|php3|php4|php5|php7|php8|phps|pht|phar|inc|cgi|pl|py|sh|bat)$\">\n"
+        . "    <IfModule mod_authz_core.c>\n"
+        . "        Require all denied\n"
+        . "    </IfModule>\n"
+        . "    <IfModule !mod_authz_core.c>\n"
+        . "        Order Deny,Allow\n"
+        . "        Deny from all\n"
+        . "    </IfModule>\n"
+        . "</FilesMatch>\n";
+
+    if (!file_exists($htaccessPath)) {
+        @file_put_contents($htaccessPath, $safeContent);
+        return;
+    }
+
+    $current = @file_get_contents($htaccessPath);
+    if ($current !== false && (stripos($current, 'Options') !== false || (stripos($current, 'Order Deny,Allow') !== false && stripos($current, 'mod_authz_core') === false))) {
+        @file_put_contents($htaccessPath, $safeContent);
+    }
+}
+
+/**
  * Resolves avatar image path with fallbacks.
  *
  * @param string|null $filename
@@ -135,10 +171,17 @@ function get_avatar_url(?string $filename): string {
         return 'assets/images/default-avatar.svg';
     }
 
+    $avatarsDir = __DIR__ . '/../assets/uploads/avatars';
+    ensure_safe_avatar_htaccess($avatarsDir);
+
     // Check if file physically exists in avatars upload directory
-    $localPath = __DIR__ . '/../assets/uploads/avatars/' . basename($filename);
+    $safeName = basename($filename);
+    $localPath = $avatarsDir . '/' . $safeName;
     if (file_exists($localPath)) {
-        return 'assets/uploads/avatars/' . rawurlencode(basename($filename));
+        if ((@fileperms($localPath) & 0004) === 0) {
+            @chmod($localPath, 0644);
+        }
+        return 'assets/uploads/avatars/' . rawurlencode($safeName);
     }
 
     return 'assets/images/default-avatar.svg';

@@ -1,0 +1,14 @@
+{
+  "defaultServerId": "",
+  "servers": {
+    "Skill Swap Live": {
+      "id": "a17a3f28-58f1-4bc5-bf35-92155e908943",
+      "type": "ftp",
+      "credentialId": "d28afa83-c3b2-48a5-9adc-d6e4687fbc8e",
+      "credentialName": "Skill Swap Live",
+      "rootPath": "/htdocs",
+      "mappings": [],
+      "excludedPaths": []
+    }
+  }
+}

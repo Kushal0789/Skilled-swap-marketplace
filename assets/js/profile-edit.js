@@ -642,17 +642,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
+            let uploadDone = false;
+
             // Immediately show a local preview
             const reader = new FileReader();
-            reader.onload = (ev) => { avatarPreviewImg.src = ev.target.result; };
+            reader.onload = (ev) => {
+                if (!uploadDone) {
+                    avatarPreviewImg.src = ev.target.result;
+                }
+            };
             reader.readAsDataURL(file);
 
             // Upload via dedicated endpoint
-            uploadAvatarFile(file);
+            uploadAvatarFile(file, () => { uploadDone = true; });
         });
     }
 
-    async function uploadAvatarFile(file) {
+    async function uploadAvatarFile(file, markDone) {
         const formData = new FormData();
         formData.append('avatar', file);
 
@@ -668,6 +674,8 @@ document.addEventListener('DOMContentLoaded', () => {
             try { res = await response.json(); }
             catch (_) { res = { success: false, message: 'Server returned an invalid response.' }; }
 
+            if (typeof markDone === 'function') markDone();
+
             if (res.success) {
                 if (typeof window.showToast === 'function') {
                     window.showToast('Profile photo updated!', 'success');
@@ -675,6 +683,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const newUrl = res.data?.avatar_url;
                 if (newUrl && avatarPreviewImg) {
                     avatarPreviewImg.src = newUrl;
+                    avatarPreviewImg.dataset.original = newUrl;
                     const navAvatar = document.querySelector('.nav-avatar-img');
                     if (navAvatar) navAvatar.src = newUrl;
                 }
@@ -686,10 +695,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 avatarPreviewImg.src = avatarPreviewImg.dataset.original || 'assets/images/default-avatar.svg';
             }
         } catch (err) {
+            if (typeof markDone === 'function') markDone();
             console.error('[Avatar Upload Error]', err);
             if (typeof window.showToast === 'function') {
                 window.showToast('Network error during upload.', 'error');
             }
+            avatarPreviewImg.src = avatarPreviewImg.dataset.original || 'assets/images/default-avatar.svg';
         } finally {
             avatarUploadInput.value = '';
         }

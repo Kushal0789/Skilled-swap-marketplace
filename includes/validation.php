@@ -84,9 +84,22 @@ function handle_avatar_upload(array $file): array {
         return ['valid' => false, 'filename' => null, 'error' => 'Image file size must be less than 2MB.'];
     }
 
-    // Validate MIME type with finfo
-    $finfo = new finfo(FILEINFO_MIME_TYPE);
-    $mime = $finfo->file($file['tmp_name']);
+    // Validate MIME type with finfo (fallback to getimagesize / mime_content_type)
+    $mime = null;
+    if (class_exists('finfo')) {
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mime = $finfo->file($file['tmp_name']) ?: null;
+    } elseif (function_exists('mime_content_type')) {
+        $mime = @mime_content_type($file['tmp_name']) ?: null;
+    }
+
+    $imageInfo = @getimagesize($file['tmp_name']);
+    if ($imageInfo === false || empty($imageInfo['mime'])) {
+        return ['valid' => false, 'filename' => null, 'error' => 'Uploaded file is not a valid image.'];
+    }
+    if (empty($mime) || $mime === 'application/octet-stream') {
+        $mime = $imageInfo['mime'];
+    }
 
     $allowedMimes = [
         'image/jpeg' => 'jpg',
@@ -107,11 +120,18 @@ function handle_avatar_upload(array $file): array {
         mkdir($targetDir, 0755, true);
     }
 
+    if (function_exists('ensure_safe_avatar_htaccess')) {
+        ensure_safe_avatar_htaccess($targetDir);
+    }
+
     $destination = $targetDir . $newFilename;
 
     if (!move_uploaded_file($file['tmp_name'], $destination)) {
         return ['valid' => false, 'filename' => null, 'error' => 'Could not save uploaded image to destination.'];
     }
+
+    // Ensure uploaded image is world-readable by web server (fixes 403 on shared Linux hosts)
+    @chmod($destination, 0644);
 
     return ['valid' => true, 'filename' => $newFilename, 'error' => null];
 }
