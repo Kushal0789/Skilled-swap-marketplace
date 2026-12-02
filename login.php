@@ -11,7 +11,7 @@ require_once __DIR__ . '/includes/functions.php';
 
 // Redirect if already logged in
 if (is_logged_in()) {
-    $redirect = is_admin() ? 'admin.php' : 'dashboard.php';
+    $redirect = is_admin() ? 'admin.php' : 'discover.php';
     header('Location: ' . $redirect);
     exit;
 }
@@ -91,6 +91,18 @@ include __DIR__ . '/includes/header.php';
     border-radius: var(--radius-xl);
     padding: 2.5rem 2rem;
     box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--gradient-brand);
 }
 
 .auth-header {

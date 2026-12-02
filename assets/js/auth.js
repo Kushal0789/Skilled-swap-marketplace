@@ -45,7 +45,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 showToast(res.message, 'success', 'Welcome');
                 setTimeout(() => {
                     const params = new URLSearchParams(window.location.search);
-                    const redirect = params.get('redirect') || res.data.redirect_to || 'dashboard.php';
+                    const rawRedirect = params.get('redirect') || '';
+                    const isSafeRedirect = rawRedirect && !rawRedirect.startsWith('//') && !/^[a-z]+:/i.test(rawRedirect);
+                    const redirect = isSafeRedirect ? rawRedirect : (res.data.redirect_to || 'discover.php');
                     window.location.href = redirect;
                 }, 800);
             } else {

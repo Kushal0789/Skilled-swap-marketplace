@@ -14,14 +14,38 @@ require_once __DIR__ . '/functions.php';
 
 $currentUser = current_user();
 $isLoggedIn = is_logged_in();
+$isAdmin = $isLoggedIn && is_admin();
 $csrfToken = generate_csrf_token();
+$currentPage = basename($_SERVER['SCRIPT_NAME'] ?? $_SERVER['PHP_SELF'] ?? '');
 
 $unreadNotifs = 0;
+$unreadMsgCount = 0;
 
 if ($isLoggedIn && $currentUser) {
     $pdo = get_db();
     $unreadNotifs = get_unread_notifications_count($pdo, $currentUser['id']);
+    if (!$isAdmin) {
+        try {
+            $unreadMsgStmt = $pdo->prepare("
+                SELECT COUNT(*) FROM messages m
+                JOIN conversations c ON c.id = m.conversation_id
+                WHERE (c.user_one = :uid1 OR c.user_two = :uid2)
+                  AND m.sender_id != :uid3
+                  AND m.is_read = 0
+            ");
+            $unreadMsgStmt->execute([
+                ':uid1' => $currentUser['id'],
+                ':uid2' => $currentUser['id'],
+                ':uid3' => $currentUser['id']
+            ]);
+            $unreadMsgCount = (int)$unreadMsgStmt->fetchColumn();
+        } catch (Exception $e) {
+            $unreadMsgCount = 0;
+        }
+    }
 }
+
+$brandHref = $isLoggedIn ? ($isAdmin ? 'admin.php' : 'discover.php') : 'index.php';
 
 $pageTitle = $pageTitle ?? 'Skill Swap Marketplace - Learn. Share. Connect.';
 $pageDesc = $pageDesc ?? 'Connect with peers to exchange skills, knowledge, and hobbies. Offer what you know, learn what you want.';
@@ -41,21 +65,21 @@ $pageDesc = $pageDesc ?? 'Connect with peers to exchange skills, knowledge, and 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
     
     <!-- Design System Stylesheets -->
-    <link rel="stylesheet" href="assets/css/style.css">
-    <link rel="stylesheet" href="assets/css/components.css">
-    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=<?= @filemtime(__DIR__ . '/../assets/css/style.css') ?: time() ?>">
+    <link rel="stylesheet" href="assets/css/components.css?v=<?= @filemtime(__DIR__ . '/../assets/css/components.css') ?: time() ?>">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=<?= @filemtime(__DIR__ . '/../assets/css/responsive.css') ?: time() ?>">
     <!-- Messaging System Styles (loaded on all pages for unread badge) -->
-    <link rel="stylesheet" href="assets/css/messages.css">
-    <link rel="stylesheet" href="assets/css/messages-responsive.css">
+    <link rel="stylesheet" href="assets/css/messages.css?v=<?= @filemtime(__DIR__ . '/../assets/css/messages.css') ?: time() ?>">
+    <link rel="stylesheet" href="assets/css/messages-responsive.css?v=<?= @filemtime(__DIR__ . '/../assets/css/messages-responsive.css') ?: time() ?>">
     <?php if (!empty($pageCss)): ?>
         <link rel="stylesheet" href="assets/css/<?= e($pageCss) ?>?v=<?= @filemtime(__DIR__ . '/../assets/css/' . $pageCss) ?: time() ?>">
     <?php endif; ?>
 </head>
-<body>
+<body class="<?= $isLoggedIn ? 'is-authenticated' : 'is-guest' ?>">
     <!-- Top Navigation Bar -->
     <header class="site-header">
         <div class="nav-container">
-            <a href="index.php" class="brand-logo" id="nav-brand">
+            <a href="<?= e($brandHref) ?>" class="brand-logo" id="nav-brand">
                 <span class="brand-icon">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M16 3h5v5"></path>
@@ -68,46 +92,26 @@ $pageDesc = $pageDesc ?? 'Connect with peers to exchange skills, knowledge, and 
                 <span class="brand-text">Skill<strong>Swap</strong></span>
             </a>
 
-            <!-- Desktop Navigation Links -->
-            <nav class="nav-links" id="desktop-nav">
-                <?php if ($isLoggedIn && is_admin()): ?>
-                    <?php /* Admin: no top nav -- use the inner Admin Console navigation */ ?>
-                <?php elseif ($isLoggedIn): ?>
-                    <a href="index.php" class="nav-link <?= (basename($_SERVER['PHP_SELF']) === 'index.php') ? 'active' : '' ?>">Home</a>
-                    <a href="discover.php" class="nav-link <?= (basename($_SERVER['PHP_SELF']) === 'discover.php') ? 'active' : '' ?>">Discover Skills</a>
-                    <a href="dashboard.php" class="nav-link <?= (basename($_SERVER['PHP_SELF']) === 'dashboard.php') ? 'active' : '' ?>">Dashboard</a>
-                    <a href="matches.php" class="nav-link <?= (basename($_SERVER['PHP_SELF']) === 'matches.php') ? 'active' : '' ?>">
-                        Matches
-                        
+            <!-- Desktop Center Navigation -->
+            <?php if ($isLoggedIn && !$isAdmin): ?>
+                <nav class="nav-links" id="desktop-nav" aria-label="Primary application navigation">
+                    <a href="discover.php" class="nav-link <?= ($currentPage === 'discover.php') ? 'active' : '' ?>">Discover Skills</a>
+                    <a href="dashboard.php" class="nav-link <?= ($currentPage === 'dashboard.php') ? 'active' : '' ?>">Dashboard</a>
+                    <a href="matches.php" class="nav-link <?= ($currentPage === 'matches.php') ? 'active' : '' ?>">Matches</a>
+                    <a href="requests.php" class="nav-link <?= ($currentPage === 'requests.php') ? 'active' : '' ?>">Requests</a>
+                    <a href="messages.php" class="nav-link <?= ($currentPage === 'messages.php') ? 'active' : '' ?>">
+                        <span>Messages</span>
+                        <?php if ($unreadMsgCount > 0): ?>
+                            <span class="nav-msg-badge"><?= $unreadMsgCount ?></span>
+                        <?php endif; ?>
                     </a>
-                    <a href="requests.php" class="nav-link <?= (basename($_SERVER['PHP_SELF']) === 'requests.php') ? 'active' : '' ?>">
-                        Requests
-                    </a>
-                    <a href="messages.php" class="nav-link <?= (basename($_SERVER['PHP_SELF']) === 'messages.php') ? 'active' : '' ?>" style="position:relative;">
-                        Messages
-                        <?php
-                        try {
-                            $pdo = get_db();
-                            $unreadMsgStmt = $pdo->prepare("
-                                SELECT COUNT(*) FROM messages m
-                                JOIN conversations c ON c.id = m.conversation_id
-                                WHERE (c.user_one = :uid1 OR c.user_two = :uid2)
-                                  AND m.sender_id != :uid3
-                                  AND m.is_read = 0
-                            ");
-                            $unreadMsgStmt->execute([':uid1' => $currentUser['id'], ':uid2' => $currentUser['id'], ':uid3' => $currentUser['id']]);
-                            $unreadMsgCount = (int)$unreadMsgStmt->fetchColumn();
-                            if ($unreadMsgCount > 0): ?>
-                                <span class="notif-count-badge" style="font-size:0.65rem;min-width:17px;height:17px;"><?= $unreadMsgCount ?></span>
-                        <?php endif;
-                        } catch (Exception $e) { /* silent */ }
-                        ?>
-                    </a>
-                <?php else: ?>
+                </nav>
+            <?php elseif (!$isLoggedIn): ?>
+                <nav class="nav-links nav-links--guest" id="desktop-nav" aria-label="Public landing navigation">
                     <a href="index.php#how-it-works" class="nav-link">How It Works</a>
                     <a href="index.php#featured-skills" class="nav-link">Categories</a>
-                <?php endif; ?>
-            </nav>
+                </nav>
+            <?php endif; ?>
 
             <!-- Header Action Controls -->
             <div class="nav-actions">
@@ -165,7 +169,7 @@ $pageDesc = $pageDesc ?? 'Connect with peers to exchange skills, knowledge, and 
                                 <p class="info-username">@<?= e($currentUser['username']) ?></p>
                             </div>
                             <div class="dropdown-divider"></div>
-                            <?php if (is_admin()): ?>
+                            <?php if ($isAdmin): ?>
                                 <a href="admin.php" class="dropdown-item">Admin Console</a>
                                 <a href="settings.php" class="dropdown-item">Settings</a>
                                 <a href="report.php" class="dropdown-item">Report &amp; Feedback</a>
@@ -180,12 +184,12 @@ $pageDesc = $pageDesc ?? 'Connect with peers to exchange skills, knowledge, and 
                         </div>
                     </div>
                 <?php else: ?>
-                    <a href="login.php" class="btn btn-ghost" id="nav-login-btn">Sign In</a>
-                    <a href="register.php" class="btn btn-primary" id="nav-register-btn">Get Started</a>
+                    <a href="login.php" class="btn btn-ghost nav-auth-btn" id="nav-login-btn">Sign In</a>
+                    <a href="register.php" class="btn btn-primary nav-auth-btn" id="nav-register-btn">Get Started</a>
                 <?php endif; ?>
 
                 <!-- Mobile Hamburger Button -->
-                <button type="button" class="mobile-menu-toggle" id="mobile-menu-toggle-btn" aria-label="Toggle Menu">
+                <button type="button" class="mobile-menu-toggle" id="mobile-menu-toggle-btn" aria-label="Toggle Menu" aria-expanded="false">
                     <span></span>
                     <span></span>
                     <span></span>
@@ -196,26 +200,35 @@ $pageDesc = $pageDesc ?? 'Connect with peers to exchange skills, knowledge, and 
         <!-- Mobile Drawer Navigation -->
         <div class="mobile-drawer hidden" id="mobile-drawer">
             <div class="mobile-nav-links">
-                <?php if ($isLoggedIn && is_admin()): ?>
-                    <a href="admin.php" class="mobile-nav-link">Admin Console</a>
-                    <a href="settings.php" class="mobile-nav-link">Settings</a>
-                    <a href="report.php" class="mobile-nav-link">Report &amp; Feedback</a>
+                <?php if ($isAdmin): ?>
+                    <a href="admin.php" class="mobile-nav-link <?= ($currentPage === 'admin.php') ? 'active' : '' ?>">Admin Console</a>
+                    <a href="discover.php" class="mobile-nav-link <?= ($currentPage === 'discover.php') ? 'active' : '' ?>">Discover Skills</a>
+                    <a href="settings.php" class="mobile-nav-link <?= ($currentPage === 'settings.php') ? 'active' : '' ?>">Settings</a>
+                    <a href="report.php" class="mobile-nav-link <?= ($currentPage === 'report.php' || $currentPage === 'feedback.php') ? 'active' : '' ?>">Report &amp; Feedback</a>
                     <a href="logout.php" class="mobile-nav-link text-danger">Sign Out</a>
                 <?php elseif ($isLoggedIn): ?>
-                    <a href="index.php" class="mobile-nav-link">Home</a>
-                    <a href="discover.php" class="mobile-nav-link">Discover Skills</a>
-                    <a href="dashboard.php" class="mobile-nav-link">Dashboard</a>
-                    <a href="matches.php" class="mobile-nav-link">Matches</a>
-                    <a href="requests.php" class="mobile-nav-link">Requests</a>
-                    <a href="messages.php" class="mobile-nav-link">Messages</a>
-                    <a href="profile.php" class="mobile-nav-link">Profile &amp; Skills</a>
-                    <a href="availability.php" class="mobile-nav-link">Availability</a>
-                    <a href="settings.php" class="mobile-nav-link">Settings</a>
-                    <a href="report.php" class="mobile-nav-link">Report &amp; Feedback</a>
+                    <a href="discover.php" class="mobile-nav-link <?= ($currentPage === 'discover.php') ? 'active' : '' ?>">Discover Skills</a>
+                    <a href="dashboard.php" class="mobile-nav-link <?= ($currentPage === 'dashboard.php') ? 'active' : '' ?>">Dashboard</a>
+                    <a href="matches.php" class="mobile-nav-link <?= ($currentPage === 'matches.php') ? 'active' : '' ?>">Matches</a>
+                    <a href="requests.php" class="mobile-nav-link <?= ($currentPage === 'requests.php') ? 'active' : '' ?>">Requests</a>
+                    <a href="messages.php" class="mobile-nav-link <?= ($currentPage === 'messages.php') ? 'active' : '' ?>">
+                        <span>Messages</span>
+                        <?php if ($unreadMsgCount > 0): ?>
+                            <span class="nav-msg-badge"><?= $unreadMsgCount ?></span>
+                        <?php endif; ?>
+                    </a>
+                    <div class="mobile-nav-divider"></div>
+                    <a href="profile.php" class="mobile-nav-link <?= ($currentPage === 'profile.php' || $currentPage === 'profile-edit.php') ? 'active' : '' ?>">Profile &amp; Skills</a>
+                    <a href="availability.php" class="mobile-nav-link <?= ($currentPage === 'availability.php') ? 'active' : '' ?>">Availability</a>
+                    <a href="settings.php" class="mobile-nav-link <?= ($currentPage === 'settings.php') ? 'active' : '' ?>">Settings</a>
+                    <a href="report.php" class="mobile-nav-link <?= ($currentPage === 'report.php' || $currentPage === 'feedback.php') ? 'active' : '' ?>">Report &amp; Feedback</a>
                     <a href="logout.php" class="mobile-nav-link text-danger">Sign Out</a>
                 <?php else: ?>
-                    <a href="login.php" class="mobile-nav-link">Sign In</a>
-                    <a href="register.php" class="mobile-nav-link text-primary font-bold">Create Account</a>
+                    <a href="index.php#how-it-works" class="mobile-nav-link">How It Works</a>
+                    <a href="index.php#featured-skills" class="mobile-nav-link">Categories</a>
+                    <div class="mobile-nav-divider"></div>
+                    <a href="login.php" class="mobile-nav-link <?= ($currentPage === 'login.php') ? 'active' : '' ?>">Sign In</a>
+                    <a href="register.php" class="mobile-nav-link mobile-nav-cta">Get Started Free &rarr;</a>
                 <?php endif; ?>
             </div>
         </div>

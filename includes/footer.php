@@ -40,10 +40,23 @@ if (!defined('APP_INIT')) {
                 <div class="footer-col">
                     <h4 class="footer-heading">Platform</h4>
                     <ul class="footer-nav">
-                        <li><a href="index.php">Home</a></li>
-                        <li><a href="discover.php">Discover Skills</a></li>
-                        <li><a href="matches.php">Skill Matchmaker</a></li>
-                        <li><a href="index.php#how-it-works">How It Works</a></li>
+                        <?php if (!empty($isLoggedIn) && !empty($isAdmin)): ?>
+                            <li><a href="admin.php">Admin Console</a></li>
+                            <li><a href="discover.php">Discover Skills</a></li>
+                            <li><a href="settings.php">Settings</a></li>
+                            <li><a href="report.php">Report &amp; Feedback</a></li>
+                        <?php elseif (!empty($isLoggedIn)): ?>
+                            <li><a href="discover.php">Discover Skills</a></li>
+                            <li><a href="dashboard.php">Dashboard</a></li>
+                            <li><a href="matches.php">Skill Matchmaker</a></li>
+                            <li><a href="requests.php">Swap Requests</a></li>
+                            <li><a href="messages.php">Messages</a></li>
+                        <?php else: ?>
+                            <li><a href="index.php">Home</a></li>
+                            <li><a href="index.php#how-it-works">How It Works</a></li>
+                            <li><a href="index.php#featured-skills">Categories</a></li>
+                            <li><a href="discover.php">Discover Skills</a></li>
+                        <?php endif; ?>
                     </ul>
                 </div>
 

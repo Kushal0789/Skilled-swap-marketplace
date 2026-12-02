@@ -208,19 +208,47 @@
         });
     }
 
-    // Mobile Hamburger
+    // Mobile Hamburger & Drawer
+    function setMobileDrawerOpen(open) {
+        if (!mobileDrawer) return;
+        mobileDrawer.classList.toggle('hidden', !open);
+        if (mobileToggleBtn) {
+            mobileToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            mobileToggleBtn.classList.toggle('is-open', open);
+        }
+    }
+
     if (mobileToggleBtn && mobileDrawer) {
         mobileToggleBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            mobileDrawer.classList.toggle('hidden');
+            const isHidden = mobileDrawer.classList.contains('hidden');
+            setMobileDrawerOpen(isHidden);
+            if (userDropdownPanel) userDropdownPanel.classList.add('hidden');
+            if (notifPanel) notifPanel.classList.add('hidden');
+        });
+
+        mobileDrawer.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => setMobileDrawerOpen(false));
         });
     }
 
     // Close open popups when clicking outside
-    document.addEventListener('click', () => {
+    document.addEventListener('click', (e) => {
         if (userDropdownPanel) userDropdownPanel.classList.add('hidden');
         if (notifPanel) notifPanel.classList.add('hidden');
+        if (mobileDrawer && !mobileDrawer.classList.contains('hidden') && !mobileDrawer.contains(e.target)) {
+            setMobileDrawerOpen(false);
+        }
     });
+
+    // Show feedback toast after logout redirect
+    const pageParams = new URLSearchParams(window.location.search);
+    if (pageParams.get('logged_out') === '1') {
+        window.showToast('You have been signed out successfully.', 'info', 'Signed Out');
+        pageParams.delete('logged_out');
+        const cleanQuery = pageParams.toString() ? '?' + pageParams.toString() : '';
+        window.history.replaceState({}, document.title, window.location.pathname + cleanQuery + window.location.hash);
+    }
 
     // Helper: Escape HTML
     function escapeHtml(str) {

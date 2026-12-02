@@ -100,9 +100,28 @@ include __DIR__ . '/includes/header.php';
 }
 
 .requests-tab-btn.active {
-    background: var(--bg-surface);
-    color: var(--text-primary);
-    box-shadow: var(--shadow-sm);
+    background: var(--gradient-brand);
+    color: #ffffff;
+    box-shadow: 0 2px 10px var(--primary-glow);
+}
+
+@media (max-width: 640px) {
+    .requests-page-container {
+        margin: 1.5rem auto;
+        padding: 0 1rem;
+    }
+    .requests-header-card {
+        padding: 1.5rem 1.25rem;
+    }
+    .requests-tabs-nav {
+        width: 100%;
+    }
+    .requests-tab-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 8px 10px;
+        font-size: 0.85rem;
+    }
 }
 </style>
 

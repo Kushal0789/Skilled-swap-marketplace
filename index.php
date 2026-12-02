@@ -9,40 +9,52 @@ require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/functions.php';
 
+// Redirect authenticated users directly into the application
+if (is_logged_in()) {
+    $redirectTarget = is_admin() ? 'admin.php' : 'discover.php';
+    header('Location: ' . $redirectTarget);
+    exit;
+}
+
 $pdo = get_db();
 $stats = get_platform_stats($pdo);
 
 // Featured categories & skills
 $featuredCategories = [
     [
-        'title' => 'Programming & Tech',
-        'icon'  => '💻',
-        'skills'=> ['Python', 'JavaScript', 'PHP & MySQL', 'Java', 'HTML5/CSS3'],
-        'badge' => 'High Demand'
+        'title'    => 'Programming & Tech',
+        'category' => 'Programming',
+        'icon'     => '💻',
+        'skills'   => ['Python', 'JavaScript', 'PHP & MySQL', 'Java', 'HTML5/CSS3'],
+        'badge'    => 'High Demand'
     ],
     [
-        'title' => 'Design & Creative',
-        'icon'  => '🎨',
-        'skills'=> ['Adobe Photoshop', 'UI/UX Design', 'Figma', 'Video Editing'],
-        'badge' => 'Popular'
+        'title'    => 'Design & Creative',
+        'category' => 'Design',
+        'icon'     => '🎨',
+        'skills'   => ['Adobe Photoshop', 'UI/UX Design', 'Figma', 'Video Editing'],
+        'badge'    => 'Popular'
     ],
     [
-        'title' => 'Languages & Academics',
-        'icon'  => '🌍',
-        'skills'=> ['English Writing', 'Spanish Conversation', 'College Calculus'],
-        'badge' => 'Essential'
+        'title'    => 'Languages & Academics',
+        'category' => 'Education',
+        'icon'     => '🌍',
+        'skills'   => ['English Writing', 'Spanish Conversation', 'College Calculus'],
+        'badge'    => 'Essential'
     ],
     [
-        'title' => 'Music & Arts',
-        'icon'  => '🎸',
-        'skills'=> ['Acoustic Guitar', 'Digital Photography', 'Music Production'],
-        'badge' => 'Creative'
+        'title'    => 'Music & Arts',
+        'category' => 'Creative',
+        'icon'     => '🎸',
+        'skills'   => ['Acoustic Guitar', 'Digital Photography', 'Music Production'],
+        'badge'    => 'Creative'
     ],
     [
-        'title' => 'Business & Marketing',
-        'icon'  => '📈',
-        'skills'=> ['Public Speaking', 'Digital Marketing', 'SEO Strategy'],
-        'badge' => 'Career'
+        'title'    => 'Business & Marketing',
+        'category' => 'Business',
+        'icon'     => '📈',
+        'skills'   => ['Public Speaking', 'Digital Marketing', 'SEO Strategy'],
+        'badge'    => 'Career'
     ]
 ];
 
@@ -168,7 +180,7 @@ include __DIR__ . '/includes/header.php';
                         <span class="skill-pill"><?= e($s) ?></span>
                     <?php endforeach; ?>
                 </div>
-                <a href="discover.php?category=<?= urlencode(explode(' ', $cat['title'])[0]) ?>" class="cat-link">
+                <a href="discover.php?category=<?= urlencode($cat['category']) ?>" class="cat-link">
                     <span>Browse Category</span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                 </a>
@@ -224,7 +236,7 @@ include __DIR__ . '/includes/header.php';
 /* Landing Page Specific Styling */
 .landing-hero-section {
     position: relative;
-    padding: 7rem 1.5rem 5rem;
+    padding: clamp(3.75rem, 6.5vw, 5.5rem) 1.5rem clamp(3rem, 5vw, 4.5rem);
     text-align: center;
     overflow: hidden;
     background: var(--gradient-glow);
@@ -233,15 +245,15 @@ include __DIR__ . '/includes/header.php';
 .landing-hero-section::before {
     content: '';
     position: absolute;
-    top: 20%;
+    top: 22%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 600px;
-    height: 350px;
+    width: 640px;
+    height: 360px;
     background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
     pointer-events: none;
     z-index: 0;
-    filter: blur(50px);
+    filter: blur(55px);
 }
 
 .hero-container {
@@ -258,14 +270,14 @@ include __DIR__ . '/includes/header.php';
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    font-size: 0.88rem;
+    font-size: 0.85rem;
     font-weight: 700;
     color: var(--primary);
-    background: var(--primary-glow);
-    border: 1px solid rgba(99, 102, 241, 0.35);
+    background: var(--primary-bg);
+    border: 1px solid var(--primary-border);
     padding: 7px 18px;
     border-radius: var(--radius-full);
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.65rem;
     box-shadow: 0 0 20px var(--primary-glow);
 }
 
@@ -285,43 +297,47 @@ include __DIR__ . '/includes/header.php';
 }
 
 .hero-title {
-    font-size: 3.8rem;
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
     letter-spacing: -0.035em;
     line-height: 1.12;
-    margin-bottom: 1.35rem;
+    margin-bottom: 1.25rem;
     font-weight: 800;
 }
 
 .text-gradient {
-    background: var(--gradient-brand);
+    display: inline-block;
+    background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 45%, #06b6d4 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
 .hero-subtitle {
-    font-size: 1.2rem;
+    font-size: clamp(1rem, 1.5vw, 1.18rem);
     color: var(--text-secondary);
-    max-width: 700px;
-    margin-bottom: 2.5rem;
+    max-width: 660px;
+    margin: 0 auto 2.25rem;
     line-height: 1.65;
 }
 
 .hero-cta-group {
     display: flex;
-    gap: 1.25rem;
-    margin-bottom: 4rem;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 3.25rem;
 }
 
 .hero-stats-strip {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 2.5rem;
+    gap: 2.25rem;
     background: var(--glass-bg);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border: 1px solid var(--glass-border);
-    padding: 1.5rem 3rem;
+    padding: 1.35rem 2.75rem;
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-lg), 0 0 35px rgba(0, 0, 0, 0.15);
     transition: transform var(--transition-normal);
@@ -333,45 +349,50 @@ include __DIR__ . '/includes/header.php';
 
 .stat-item {
     text-align: center;
+    min-width: 112px;
 }
 
 .stat-number {
     display: block;
     font-family: var(--font-heading);
-    font-size: 2.1rem;
+    font-size: 2.05rem;
     font-weight: 800;
-    background: var(--gradient-brand);
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(135deg, #818cf8 0%, #06b6d4 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     line-height: 1.1;
 }
 
 .stat-label {
-    font-size: 0.8rem;
+    display: block;
+    font-size: 0.78rem;
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     font-weight: 700;
-    margin-top: 3px;
+    margin-top: 4px;
 }
 
 .stat-divider {
     width: 1px;
-    height: 42px;
+    height: 40px;
     background: var(--border-color);
+    flex-shrink: 0;
 }
 
 /* Sections */
 .section-container {
     max-width: 1280px;
-    margin: 5rem auto;
+    margin: 4.5rem auto;
     padding: 0 1.5rem;
+    scroll-margin-top: 84px;
 }
 
 .section-header {
     text-align: center;
     max-width: 680px;
-    margin: 0 auto 3.5rem;
+    margin: 0 auto 3rem;
 }
 
 .section-eyebrow {
@@ -385,36 +406,38 @@ include __DIR__ . '/includes/header.php';
 }
 
 .section-heading {
-    font-size: 2.4rem;
+    font-size: clamp(1.85rem, 3vw, 2.4rem);
     letter-spacing: -0.025em;
-    margin-bottom: 0.85rem;
+    margin-bottom: 0.8rem;
 }
 
 .section-subheading {
     color: var(--text-secondary);
-    font-size: 1.1rem;
+    font-size: 1.06rem;
     line-height: 1.55;
 }
 
 .steps-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 1.75rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
 }
 
 .step-card {
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-xl);
-    padding: 2.25rem 1.75rem;
+    padding: 2rem 1.65rem;
     position: relative;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
     transition: all var(--transition-normal);
 }
 
 .step-card:hover {
     border-color: var(--primary);
-    transform: translateY(-6px);
+    transform: translateY(-5px);
     box-shadow: var(--shadow-lg), 0 0 25px var(--primary-glow);
 }
 
@@ -430,7 +453,7 @@ include __DIR__ . '/includes/header.php';
 }
 
 .step-icon-box {
-    font-size: 2.2rem;
+    font-size: 2.1rem;
     width: 54px;
     height: 54px;
     border-radius: var(--radius-md);
@@ -442,8 +465,8 @@ include __DIR__ . '/includes/header.php';
 }
 
 .step-card h3 {
-    font-size: 1.25rem;
-    margin-bottom: 0.65rem;
+    font-size: 1.2rem;
+    margin-bottom: 0.6rem;
 }
 
 .step-card p {
@@ -454,15 +477,17 @@ include __DIR__ . '/includes/header.php';
 
 .category-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-    gap: 1.75rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
 }
 
 .category-card {
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-xl);
-    padding: 2rem;
+    padding: 1.85rem;
+    display: flex;
+    flex-direction: column;
     transition: all var(--transition-normal);
 }
 
@@ -480,7 +505,7 @@ include __DIR__ . '/includes/header.php';
 }
 
 .cat-icon {
-    font-size: 2rem;
+    font-size: 1.9rem;
     width: 48px;
     height: 48px;
     border-radius: var(--radius-md);
@@ -500,7 +525,7 @@ include __DIR__ . '/includes/header.php';
 }
 
 .category-card h3 {
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     margin-bottom: 1rem;
 }
 
@@ -529,6 +554,7 @@ include __DIR__ . '/includes/header.php';
 }
 
 .cat-link {
+    margin-top: auto;
     font-size: 0.92rem;
     font-weight: 700;
     color: var(--primary);
@@ -546,7 +572,7 @@ include __DIR__ . '/includes/header.php';
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-xl);
-    padding: 3.5rem;
+    padding: 3.25rem;
     position: relative;
     overflow: hidden;
     box-shadow: var(--shadow-md);
@@ -565,12 +591,32 @@ include __DIR__ . '/includes/header.php';
     pointer-events: none;
 }
 
+@media (max-width: 1024px) {
+    .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero-stats-strip { gap: 1.5rem; padding: 1.25rem 2rem; }
+}
+
 @media (max-width: 768px) {
-    .hero-title { font-size: 2.35rem; }
-    .hero-stats-strip { flex-direction: column; gap: 1.25rem; padding: 1.5rem; }
+    .hero-stats-strip {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem 1.5rem;
+        width: 100%;
+        max-width: 440px;
+        padding: 1.35rem 1.5rem;
+    }
+    .stat-item { min-width: unset; }
     .stat-divider { display: none; }
-    .hero-cta-group { flex-direction: column; width: 100%; }
+    .hero-cta-group { flex-direction: column; width: 100%; max-width: 340px; }
+    .hero-cta-group .btn { width: 100%; }
     .swap-demo-card { padding: 1.75rem; }
+}
+
+@media (max-width: 600px) {
+    .steps-grid { grid-template-columns: 1fr; }
+    .category-grid { grid-template-columns: 1fr; }
+    .section-container { margin: 3.25rem auto; }
 }
 </style>
 

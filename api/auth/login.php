@@ -61,7 +61,7 @@ try {
     // Remove password hash from response
     unset($user['password']);
 
-    $redirectUrl = ($user['role'] === 'admin') ? 'admin.php' : 'dashboard.php';
+    $redirectUrl = ($user['role'] === 'admin') ? 'admin.php' : 'discover.php';
 
     json_response(true, 'Login successful! Welcome back, ' . $user['name'] . '.', [
         'user'        => $user,

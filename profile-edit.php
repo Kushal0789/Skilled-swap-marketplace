@@ -158,7 +158,7 @@ include __DIR__ . '/includes/header.php';
                     </div>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+                <div class="edit-personal-grid">
                     <div class="form-group">
                         <label class="form-label">Display Name *</label>
                         <input type="text" name="name" class="form-input" value="<?= e($targetUser['name']) ?>" required placeholder="Your full name or display name">
@@ -944,6 +944,13 @@ include __DIR__ . '/includes/header.php';
     color: var(--danger);
 }
 
+.edit-personal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
 .skills-management-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1033,6 +1040,7 @@ include __DIR__ . '/includes/header.php';
 }
 
 @media (max-width: 768px) {
+    .edit-personal-grid { grid-template-columns: 1fr; }
     .skills-management-grid { grid-template-columns: 1fr; }
     .quick-skill-form-grid { grid-template-columns: 1fr; }
     .edit-page-header { flex-direction: column; align-items: flex-start; }
